@@ -82,22 +82,6 @@
       line-height: 1.25;
     }
 
-    .lang-jump {
-      display: inline-block;
-      padding: 6px 12px;
-      border-radius: 999px;
-      border: 1px solid var(--accent);
-      color: var(--accent-dark);
-      background-color: var(--surface-alt);
-      font-size: 0.875rem;
-      font-weight: 600;
-      text-decoration: none;
-    }
-
-    .lang-jump:hover {
-      text-decoration: underline;
-    }
-
     .meta {
       margin: 14px 0 12px;
       padding: 0;
@@ -206,8 +190,11 @@
 <body>
   <main>
     <header>
+      <div class="header-top">
+        <h1>Privacy Policy — PlugGrid</h1>
+      </div>
       <ul class="meta">
-        <li><strong>Effective Date:</strong> December 15, 2026</li>
+        <li><strong>Effective Date:</strong> December 20, 2026</li>
         <li><strong>Application:</strong> PlugGrid (<code>io.github.drew_developer.pluggrid</code>)</li>
         <li><strong>Developer:</strong> PlugGrid Developer (<code>drew-developer</code>)</li>
         <li><strong>Policy URL:</strong> <a href="https://drew-developer.github.io/pluggrid/privacy-policy/">https://drew-developer.github.io/pluggrid/privacy-policy/</a></li>
@@ -226,7 +213,7 @@
         <li><strong>No PlugGrid Backend Server:</strong> PlugGrid does not operate a developer-owned backend server and does not collect, sell, or monetize personal data.</li>
         <li><strong>No Advertising or Analytics SDKs:</strong> PlugGrid contains no third-party advertising networks, behavioral tracking, or analytics/crash-reporting SDKs.</li>
         <li><strong>Foreground Location Only:</strong> Location permission (<code>ACCESS_FINE_LOCATION</code>, <code>ACCESS_COARSE_LOCATION</code>) is requested only while using the app to center the map and query nearby EV chargers. PlugGrid does <strong>not</strong> request or collect background location.</li>
-        <li><strong>On-Device Storage:</strong> Cached stations, bookmarks, local station check-ins, and filter preferences are stored locally on your device.</li>
+        <li><strong>On-Device Storage:</strong> Cached stations, bookmarks, personal on-device check-ins, and filter preferences are stored locally on your device.</li>
       </ul>
 
       <div class="table-wrap">
@@ -251,15 +238,29 @@
             <tr>
               <td><strong>Search Coordinates &amp; Charger Filters</strong></td>
               <td>Yes (map viewport, route corridor, connector/network filters)</td>
-              <td>NREL AFDC API, Open Charge Map API (when enabled)</td>
-              <td>Retrieve matching EV charging station listings</td>
+              <td>NREL AFDC API, Open Charge Map API (when enabled), OSRM Public Routing Service (<code>router.project-osrm.org</code>, route origin/destination only when user initiates Route Corridor search)</td>
+              <td>Compute road-following route geometry and retrieve matching EV charging station listings</td>
               <td>No</td>
             </tr>
             <tr>
-              <td><strong>Bookmarks, Filter Preferences &amp; Local Check-Ins</strong></td>
+              <td><strong>Place &amp; Route Search Queries</strong></td>
+              <td>Optional (when searching a city, address, or route destination)</td>
+              <td>Android Platform Geocoder (<code>android.location.Geocoder</code>, typically Google Play Services)</td>
+              <td>Resolve user-entered place or address text into map coordinates</td>
+              <td>No</td>
+            </tr>
+            <tr>
+              <td><strong>Vehicle Battery &amp; Remaining Range</strong> (Android Auto / AAOS only)</td>
+              <td>Optional, when permitted by vehicle host (<code>CAR_FUEL</code> / <code>CAR_ENERGY</code>, <code>CAR_INFO</code>)</td>
+              <td>None (in-memory on-device only)</td>
+              <td>Display battery/range summary and out-of-range warnings on the car screen</td>
+              <td>No (not persisted to disk)</td>
+            </tr>
+            <tr>
+              <td><strong>Bookmarks, Filter Preferences &amp; Personal On-Device Check-Ins</strong></td>
               <td>Yes (user-initiated)</td>
               <td>None (stored strictly on device)</td>
-              <td>Save favorite stations, filter settings, and personal check-in notes</td>
+              <td>Save favorite stations, filter settings, and personal on-device check-in notes</td>
               <td>No (unless OS backup is enabled by user)</td>
             </tr>
           </tbody>
@@ -274,14 +275,21 @@
       <ul>
         <li><strong>Permissions:</strong> <code>ACCESS_FINE_LOCATION</code> and <code>ACCESS_COARSE_LOCATION</code>.</li>
         <li><strong>Purpose:</strong> Used only when the app is in the foreground (or during an active Android Auto / AAOS session) to center the map on your current position, calculate distances to chargers, and fetch nearby charging stations.</li>
-        <li><strong>Optionality:</strong> Granting location permission is optional. If you deny or revoke location permission, PlugGrid remains usable via manual map panning, zooming, and route corridor search.</li>
+        <li><strong>Optionality:</strong> Granting location permission is optional. If you deny or revoke location permission, PlugGrid remains usable via manual map panning, zooming, place/address search, and route corridor search.</li>
       </ul>
 
       <h3>2.2 User-Created Content &amp; Preferences (Local Only)</h3>
       <ul>
         <li><strong>Bookmarks:</strong> When you bookmark a station, its details are saved locally on your device so you can access them offline.</li>
-        <li><strong>Local Check-Ins:</strong> When you submit a station check-in (charge success/failure status, optional comment, and timestamp), it is stored strictly on your device in the local database. Check-ins are <strong>not</strong> uploaded to any PlugGrid server or shared with other users.</li>
+        <li><strong>Personal On-Device Check-Ins:</strong> When you submit a station check-in (charge success/failure status, optional comment, and timestamp), it is stored strictly on your device in the local database. Check-ins are <strong>not</strong> uploaded to any PlugGrid server or shared with other users.</li>
         <li><strong>Filter Preferences:</strong> Your selected connector types, charging speed tier, preferred EV networks, availability toggle, and onboarding completion status are stored locally on your device.</li>
+      </ul>
+
+      <h3>2.3 Vehicle Energy Telemetry (Android Auto / AAOS, On-Device Only)</h3>
+      <ul>
+        <li><strong>Permissions:</strong> <code>com.google.android.gms.permission.CAR_FUEL</code> (Android Auto projected) or <code>android.car.permission.CAR_ENERGY</code> and <code>android.car.permission.CAR_INFO</code> (Android Automotive OS).</li>
+        <li><strong>Purpose:</strong> During an active Android Auto or AAOS session, PlugGrid may optionally read vehicle battery percentage, remaining driving range, and low-energy status via AndroidX <code>CarHardwareManager</code> solely to display a concise battery/range summary in the car header and flag stations that may be beyond safe driving range.</li>
+        <li><strong>On-Device Memory Only &amp; Optionality:</strong> Vehicle telemetry is held strictly in volatile device memory while the car screen is active. It is <strong>never</strong> persisted to disk, backed up, logged, or transmitted to any server. If the host vehicle does not support energy telemetry or permission is not granted, PlugGrid fails open and operates normally without telemetry.</li>
       </ul>
     </section>
 
@@ -289,7 +297,7 @@
       <h2 id="section-third-party">3. Third-Party Services &amp; APIs</h2>
       <p>
         PlugGrid communicates directly from your device to the following third-party services over HTTPS
-        (<code>INTERNET</code>, <code>ACCESS_NETWORK_STATE</code>) solely to render maps and retrieve EV charging station data:
+        (<code>INTERNET</code>, <code>ACCESS_NETWORK_STATE</code>) solely to render maps, resolve searched places, and retrieve EV charging station data:
       </p>
       <ol>
         <li>
@@ -302,6 +310,12 @@
               and
               <a href="https://cloud.google.com/maps-platform/terms/" target="_blank" rel="noopener noreferrer">Google Maps Platform Terms</a>.
             </li>
+          </ul>
+        </li>
+        <li>
+          <strong>Android Platform Geocoder (<code>android.location.Geocoder</code>)</strong>
+          <ul>
+            <li>When you search for a city, street address, or route destination, the entered query text is sent to your device's system geocoding provider (typically Google Play Services) solely to resolve map coordinates. PlugGrid does not store search queries off-device.</li>
           </ul>
         </li>
         <li>
@@ -321,10 +335,18 @@
           </ul>
         </li>
         <li>
-          <strong>External Navigation &amp; Phone Intents (User-Initiated Only)</strong>
+          <strong>OSRM Public Routing Service (<code>router.project-osrm.org</code>)</strong> <em>(when user initiates Route Corridor search)</em>
+          <ul>
+            <li>Receives only the route origin and destination coordinates solely to compute road-following driving geometry for the route corridor search.</li>
+            <li>PlugGrid does not send user identifiers or store route queries off-device. If OSRM is unreachable or times out, PlugGrid automatically falls back to a direct straight-line corridor on-device.</li>
+          </ul>
+        </li>
+        <li>
+          <strong>External Navigation, Phone &amp; Share Intents (User-Initiated Only)</strong>
           <ul>
             <li>Tapping <strong>Navigate</strong> launches your device's installed map/navigation application via an Android <code>geo:</code> intent (or a Google Maps web URL fallback).</li>
             <li>Tapping a station's phone number opens your device's dialer (<code>ACTION_DIAL</code>) without placing a call automatically.</li>
+            <li>Tapping <strong>Share</strong> opens the Android system share sheet (<code>ACTION_SEND</code>) with the station name, address, charger breakdown, pricing summary, and map link so you can share it with an app you choose.</li>
           </ul>
         </li>
       </ol>
@@ -339,7 +361,7 @@
           <ul>
             <li><code>stations</code> and <code>search_cache_regions</code>: Cached station listings for faster loading and offline viewing.</li>
             <li><code>bookmarked_stations</code>: Stations you explicitly bookmarked.</li>
-            <li><code>station_check_ins</code>: Local community check-in records created by you on your device.</li>
+            <li><code>station_check_ins</code>: Personal on-device check-in records created by you on your device.</li>
           </ul>
         </li>
         <li>
@@ -352,11 +374,12 @@
 
       <div class="callout">
         <p>
-          <strong>Device Backups:</strong> PlugGrid enables standard Android system backup (<code>android:allowBackup="true"</code>).
-          If you enable Android device backup in your system settings, Android may back up your local app database and preferences to your personal OS backup account according to Google/device vendor policies.
+          <strong>Device Backups:</strong> PlugGrid enables scoped Android system backup (<code>android:allowBackup="true"</code>).
+          Cloud backup includes only your filter preferences (<code>pluggrid_filter_prefs</code> via Jetpack DataStore) and excludes <code>pluggrid.db</code> so cached search regions are not uploaded to cloud backup.
+          Direct device-to-device (D2D) transfers include your filter preferences and <code>pluggrid.db</code> (bookmarks and personal on-device check-ins) when enabled in Android system settings.
         </p>
         <p style="margin-bottom: 0;">
-          <strong>Deleting Your Data:</strong> Because PlugGrid stores no personal data on PlugGrid servers, you can permanently delete all locally stored stations, bookmarks, check-ins, and preferences at any time by clearing app storage in Android System Settings (<strong>Settings → Apps → PlugGrid → Storage → Clear storage</strong>) or by uninstalling PlugGrid.
+          <strong>Deleting Your Data:</strong> Because PlugGrid stores no personal data on PlugGrid servers, you can permanently delete all locally stored stations, bookmarks, personal check-ins, and preferences at any time by clearing app storage in Android System Settings (<strong>Settings → Apps → PlugGrid → Storage → Clear storage</strong>) or by uninstalling PlugGrid.
         </p>
       </div>
     </section>
@@ -382,12 +405,16 @@
       <p>If you have questions or requests regarding this Privacy Policy, please contact the developer:</p>
       <ul>
         <li>
-          <strong>Developer Contact Email:</strong> <code>drew.developer@gmail.com</code>
+          <strong>Developer Contact Email:</strong> <a href="mailto:drew.developer@gmail.com"><code>drew.developer@gmail.com</code></a>
+        </li>
+        <li>
+          <strong>Source Repository / Issue Tracker:</strong> <a href="https://github.com/drew-developer/PlugGrid" target="_blank" rel="noopener noreferrer">https://github.com/drew-developer/PlugGrid</a>
         </li>
       </ul>
     </section>
+
     <footer>
-      PlugGrid (<code>io.github.drew_developer.pluggrid</code>) · Privacy Policy · Effective December 15, 2026
+      PlugGrid (<code>io.github.drew_developer.pluggrid</code>) · Privacy Policy · Effective December 20, 2026
     </footer>
   </main>
 </body>
